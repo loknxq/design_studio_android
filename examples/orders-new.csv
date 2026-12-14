@@ -1,0 +1,3 @@
+externalId,title,description,price,status,createdDate,clientEmail,designerEmail,urgent,tags
+CSV-DEMO-001,Айдентика пекарни,Логотип и фирменная упаковка,75000.00,NEW,2026-11-20,ivanov@mail.ru,orlova@studio.ru,false,брендинг;упаковка
+CSV-DEMO-002,Лендинг студии керамики,Макеты для настольной и мобильной версии,125000.00,IN_PROGRESS,2026-11-20,petrova@mail.ru,morozov@studio.ru,true,веб;срочно

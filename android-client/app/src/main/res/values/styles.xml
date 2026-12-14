@@ -1,0 +1,1 @@
+<resources><string name="app_name">Дизайн-студия</string><style name="StudioTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar"><item name="colorPrimary">#315B55</item><item name="colorSecondary">#A54E32</item><item name="android:statusBarColor">#234540</item><item name="android:windowLightStatusBar">false</item></style></resources>

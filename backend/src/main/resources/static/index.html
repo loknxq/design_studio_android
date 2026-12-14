@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Дизайн-студия</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css?v=3">
+  <script src="/js/common.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+  <script src="/js/orders.js?v=3" defer></script>
+  <script src="/js/references.js" defer></script>
+  <script src="/js/admin.js" defer></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  <p id="message" class="message" role="status" hidden></p>
+  <p id="loading">Загрузка…</p>
+
+  <main id="login-view" class="login-page" hidden>
+    <div class="login-heading">
+      <span class="brand-icon" aria-hidden="true">ДС</span>
+      <div><h1>Дизайн-студия</h1><p>Система управления заказами</p></div>
+    </div>
+    <div class="login-columns">
+      <section class="login-panel">
+        <h2>Вход в систему</h2>
+        <form id="login-form" class="small-form">
+      <label for="login-email">Электронная почта</label>
+      <input id="login-email" name="email" type="email" autocomplete="username" maxlength="254" required>
+      <label for="login-password">Пароль</label>
+      <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+      <p id="login-error" class="error" role="alert" hidden></p>
+      <button type="submit">Войти</button>
+    </form>
+        <p class="hint">Используйте учётную запись, выданную администратором. При первом входе необходимо сменить временный пароль.</p>
+      </section>
+      <section class="login-roles">
+        <h2>Права пользователей</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Роль</th><th>Возможности</th><th>Учебная учётная запись</th></tr></thead>
+        <tbody>
+          <tr><td>Наблюдатель</td><td>Просмотр заказов, справочников и сводки. Экспорт CSV.</td><td>viewer@designstudio.local</td></tr>
+          <tr><td>Менеджер</td><td>Работа с заказами и заметками, архив, массовые операции, импорт CSV.</td><td>manager@designstudio.local</td></tr>
+          <tr><td>Администратор</td><td>Все возможности менеджера, справочники, пользователи, аудит и окончательное удаление.</td><td>admin@designstudio.local</td></tr>
+        </tbody>
+      </table>
+    </div>
+        <p class="hint">Роль назначает администратор. Временные пароли учебных учётных записей находятся в файле .env.</p>
+      </section>
+    </div>
+  </main>
+
+  <main id="password-view" class="login-page" hidden>
+    <h1 id="password-title">Смена пароля</h1>
+    <p id="password-user"></p>
+    <p id="password-reason"></p>
+    <form id="password-form" class="small-form">
+      <div id="current-password-field">
+        <label for="current-password">Текущий пароль</label>
+        <input id="current-password" name="currentPassword" type="password" autocomplete="current-password">
+      </div>
+      <label for="new-password">Новый пароль</label>
+      <input id="new-password" name="newPassword" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+      <label for="repeat-password">Повторите новый пароль</label>
+      <input id="repeat-password" name="repeatPassword" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+      <p class="hint">Не менее 12 символов: строчная и заглавная буквы, цифра и специальный символ. Без имени из почты; не более 72 байт UTF-8.</p>
+      <p id="password-error" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="submit">Сохранить пароль</button>
+        <button id="password-cancel" type="button" class="secondary">Отмена</button>
+        <button id="password-logout" type="button" class="secondary">Выйти</button>
+      </div>
+    </form>
+  </main>
+
+  <div id="app-view" hidden>
+    <header>
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">ДС</span>
+        <div><h1>Дизайн-студия</h1><p class="hint">Управление заказами</p></div>
+      </div>
+      <div class="user-area">
+        <div class="user-meta">
+          <p id="user-info"></p>
+          <p id="role-description" class="hint"></p>
+        </div>
+        <div class="actions">
+          <button id="change-password" type="button" class="secondary">Сменить пароль</button>
+          <button id="logout" type="button" class="secondary">Выйти</button>
+        </div>
+      </div>
+    </header>
+    <nav id="navigation" aria-label="Разделы системы">
+      <button type="button" data-page="orders">Заказы</button>
+      <button type="button" data-page="clients">Клиенты</button>
+      <button type="button" data-page="designers">Дизайнеры</button>
+      <button type="button" data-page="summary">Сводка</button>
+      <button type="button" data-page="users" class="admin-only" hidden>Пользователи</button>
+      <button type="button" data-page="audit" class="admin-only" hidden>Журнал аудита</button>
+      <a href="/swagger-ui.html" target="_blank" rel="noopener" class="admin-only" hidden>Swagger</a>
+    </nav>
+
+    <main>
+      <section id="page-orders" class="page" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">Проекты студии</p><h2>Заказы</h2></div>
+          <div class="actions">
+          <button id="add-order" type="button" class="manager-only" hidden>Добавить заказ</button>
+          <button id="export-orders" type="button" class="secondary">Экспорт CSV</button>
+          <button id="open-import" type="button" class="secondary manager-only" hidden>Импорт CSV</button>
+          </div>
+        </div>
+        <form id="order-filters" class="filter-form">
+          <div class="form-grid">
+            <label>Поиск<input name="q" placeholder="Код, название или описание" maxlength="500"></label>
+            <label>Статус<select name="status"><option value="">Все</option><option value="NEW">Новый</option><option value="IN_PROGRESS">В работе</option><option value="DONE">Завершён</option><option value="CANCELLED">Отменён</option></select></label>
+            <label>Архив<select name="archived"><option value="false">Активные заказы</option><option value="true">В архиве</option><option value="all">Все заказы</option></select></label>
+          </div>
+          <details>
+            <summary>Дополнительные фильтры</summary>
+            <div class="form-grid">
+              <label>Клиент<select name="clientId" id="filter-client"><option value="">Все</option></select></label>
+              <label>Дизайнер<select name="designerId" id="filter-designer"><option value="">Все</option></select></label>
+              <label>Срочность<select name="urgent"><option value="">Все</option><option value="true">Срочные</option><option value="false">Обычные</option></select></label>
+              <label>Приоритет<select name="priority"><option value="">Все</option><option value="HIGH">Высокий</option><option value="MEDIUM">Средний</option><option value="LOW">Низкий</option></select></label>
+              <label>Тег<input name="tag" maxlength="50"></label>
+              <label>Сравнение суммы<select name="priceOp"><option value=">=">Больше или равно</option><option value=">">Больше</option><option value="=">Равно</option><option value="<=">Меньше или равно</option><option value="<">Меньше</option></select></label>
+              <label>Сумма, руб.<input name="price" type="number" min="0" max="9999999999.99" step="0.01"></label>
+            </div>
+          </details>
+          <div class="form-grid">
+            <label>Сортировка<select name="sort"><option value="updatedAt,desc">Сначала изменённые недавно</option><option value="createdDate,desc">По дате: сначала новые</option><option value="createdDate,asc">По дате: сначала старые</option><option value="title,asc">По названию А–Я</option><option value="price,asc">По сумме: по возрастанию</option><option value="price,desc">По сумме: по убыванию</option><option value="externalId,asc">По коду</option><option value="priority,desc">По приоритету</option></select></label>
+            <label>Заказов на странице<select name="size"><option>10</option><option>25</option><option>50</option><option>100</option></select></label>
+          </div>
+          <div class="actions"><button type="submit">Найти</button><button id="reset-filters" type="button" class="secondary">Сбросить</button></div>
+        </form>
+        <form id="bulk-form" class="bulk-form manager-only" hidden>
+          <p id="selected-count">Выбрано: 0</p>
+          <div class="form-grid">
+            <label>Действие с выбранными<select name="action" id="bulk-action"><option value="ARCHIVE">Архивировать</option><option value="RESTORE">Восстановить</option><option value="SET_STATUS">Изменить статус</option><option value="ADD_TAG">Добавить тег</option><option value="REMOVE_TAG">Удалить тег</option></select></label>
+            <label id="bulk-status-field" hidden>Новый статус<select name="status"><option value="NEW">Новый</option><option value="IN_PROGRESS">В работе</option><option value="DONE">Завершён</option><option value="CANCELLED">Отменён</option></select></label>
+            <label id="bulk-tag-field" hidden>Тег<input name="tag" maxlength="50"></label>
+          </div>
+          <p id="bulk-error" class="error" role="alert" hidden></p>
+          <button type="submit" id="bulk-submit" disabled>Применить к выбранным</button>
+          <p id="bulk-result" class="message" hidden></p>
+        </form>
+        <p id="orders-info"></p>
+        <div class="table-scroll">
+          <table id="orders-table">
+            <thead><tr><th class="manager-only" hidden><input id="select-all-orders" type="checkbox" aria-label="Выбрать заказы на этой странице"></th><th>Код</th><th>Название</th><th>Клиент</th><th>Дизайнер</th><th>Сумма, руб.</th><th>Статус</th><th>Приоритет</th><th>Действия</th></tr></thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination"><button id="orders-prev" type="button" class="secondary">Назад</button><span id="orders-page"></span><button id="orders-next" type="button" class="secondary">Далее</button></div>
+      </section>
+
+      <section id="page-clients" class="page" hidden>
+        <div class="section-heading">
+          <div><h2>Клиенты</h2><p class="hint">Отключённые клиенты сохраняются в истории заказов.</p></div>
+          <button id="add-client" type="button" class="admin-only" hidden>Добавить клиента</button>
+        </div>
+        <div class="table-scroll"><table><thead><tr><th>Имя / организация</th><th>Почта</th><th>Телефон</th><th>Активен</th><th class="admin-only" hidden>Действия</th></tr></thead><tbody id="clients-body"></tbody></table></div>
+      </section>
+      <section id="page-designers" class="page" hidden>
+        <div class="section-heading">
+          <div><h2>Дизайнеры</h2><p class="hint">Отключённому дизайнеру нельзя назначить новый заказ.</p></div>
+          <button id="add-designer" type="button" class="admin-only" hidden>Добавить дизайнера</button>
+        </div>
+        <div class="table-scroll"><table><thead><tr><th>Имя</th><th>Специализация</th><th>Почта</th><th>Активен</th><th class="admin-only" hidden>Действия</th></tr></thead><tbody id="designers-body"></tbody></table></div>
+      </section>
+      <section id="page-summary" class="page" hidden>
+        <div class="section-heading">
+          <div><h2>Сводка по заказам</h2><p class="hint">Общее число включает архив. Остальные показатели рассчитаны по активным заказам.</p></div>
+          <button id="reload-summary" type="button" class="secondary">Обновить</button>
+        </div>
+        <table class="summary-table"><thead><tr><th>Показатель</th><th>Значение</th></tr></thead><tbody id="summary-body"></tbody></table>
+        <h3>По клиентам</h3><table class="summary-table"><thead><tr><th>Клиент</th><th>Заказов</th></tr></thead><tbody id="summary-clients"></tbody></table>
+        <h3>По дизайнерам</h3><table class="summary-table"><thead><tr><th>Дизайнер</th><th>Заказов</th></tr></thead><tbody id="summary-designers"></tbody></table>
+        <h3>По статусам</h3><table class="summary-table"><thead><tr><th>Статус</th><th>Заказов</th></tr></thead><tbody id="summary-statuses"></tbody></table>
+        <h3>По приоритетам</h3><table class="summary-table"><thead><tr><th>Приоритет</th><th>Заказов</th></tr></thead><tbody id="summary-priorities"></tbody></table>
+      </section>
+
+      <section id="page-users" class="page" hidden>
+        <div class="section-heading">
+          <div><h2>Пользователи</h2><p class="hint">Учётные записи и роли сотрудников</p></div>
+          <button id="add-user" type="button">Добавить пользователя</button>
+        </div>
+        <form id="user-filters" class="filter-form">
+          <div class="form-grid">
+            <label>Сортировка<select name="sort"><option value="email,asc">Почта А–Я</option><option value="email,desc">Почта Я–А</option><option value="name,asc">Имя А–Я</option><option value="created,desc">Сначала новые</option><option value="updated,desc">Сначала изменённые</option></select></label>
+            <label>На странице<select name="size"><option>10</option><option>25</option><option>50</option></select></label>
+          </div>
+          <button type="submit">Показать</button>
+        </form>
+        <div class="table-scroll"><table><thead><tr><th>Имя</th><th>Почта</th><th>Роли</th><th>Состояние</th><th>Действия</th></tr></thead><tbody id="users-body"></tbody></table></div>
+        <div class="pagination"><button id="users-prev" type="button" class="secondary">Назад</button><span id="users-page"></span><button id="users-next" type="button" class="secondary">Далее</button></div>
+      </section>
+      <section id="page-audit" class="page" hidden>
+        <div class="section-heading"><div><h2>Журнал аудита</h2><p class="hint">История действий в системе</p></div></div>
+        <form id="audit-filters" class="filter-form">
+          <div class="form-grid">
+            <label>Поиск<input name="q" maxlength="500" placeholder="Пользователь, событие или описание"></label>
+            <label>Сортировка<select name="sort"><option value="occurred,desc">Сначала новые</option><option value="occurred,asc">Сначала старые</option><option value="actor,asc">По пользователю</option><option value="event,asc">По событию</option></select></label>
+            <label>На странице<select name="size"><option>10</option><option>25</option><option>50</option></select></label>
+          </div>
+          <button type="submit">Найти</button>
+        </form>
+        <div class="table-scroll"><table><thead><tr><th>Время</th><th>Пользователь</th><th>Событие</th><th>Описание</th><th>Действия</th></tr></thead><tbody id="audit-body"></tbody></table></div>
+        <div class="pagination"><button id="audit-prev" type="button" class="secondary">Назад</button><span id="audit-page"></span><button id="audit-next" type="button" class="secondary">Далее</button></div>
+      </section>
+    </main>
+    <footer>Учебный проект. Дизайн-студия, КР №3.</footer>
+  </div>
+
+  <dialog id="order-dialog" aria-labelledby="order-form-title">
+    <h2 id="order-form-title">Добавить заказ</h2>
+    <form id="order-form">
+      <div class="form-grid">
+        <label>Код заказа<input name="externalId" maxlength="100" pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" required></label>
+        <label>Название<input name="title" maxlength="200" required></label>
+        <label>Дата заказа<input name="createdDate" type="date" required></label>
+        <label>Сумма, руб.<input name="price" type="number" min="0.01" max="9999999999.99" step="0.01" required></label>
+        <label>Статус<select name="status"><option value="NEW">Новый</option><option value="IN_PROGRESS">В работе</option><option value="DONE">Завершён</option><option value="CANCELLED">Отменён</option></select></label>
+        <label>Клиент<select name="clientId" required></select></label>
+        <label>Дизайнер<select name="designerId" required></select></label>
+      </div>
+      <label>Описание<textarea name="description" rows="4" maxlength="10000" required></textarea></label>
+      <label>Теги: по одному на строке<textarea name="tags" rows="2" maxlength="1019" placeholder="логотип"></textarea></label>
+      <label class="checkbox-label"><input name="urgent" type="checkbox"> Срочный заказ</label>
+      <p class="hint">Приоритет рассчитывает сервер по статусу, срочности и сумме заказа.</p>
+      <p id="order-error" class="error" role="alert" hidden></p>
+      <div class="actions"><button type="submit">Сохранить</button><button type="button" class="secondary" data-close="order-dialog">Отмена</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="order-card" aria-labelledby="order-card-title">
+    <h2 id="order-card-title">Заказ</h2>
+    <dl id="order-details"></dl>
+    <p id="card-error" class="error" role="alert" hidden></p>
+    <div id="order-card-actions" class="actions"></div>
+    <h3>Заметки</h3>
+    <div id="notes-list"></div>
+    <form id="note-form" hidden>
+      <h3 id="note-form-title">Добавить заметку</h3>
+      <label>Текст заметки<textarea name="body" rows="3" maxlength="4000" required></textarea></label>
+      <label class="checkbox-label"><input name="pinned" type="checkbox"> Закрепить заметку</label>
+      <p id="note-error" class="error" role="alert" hidden></p>
+      <div class="actions"><button type="submit">Сохранить заметку</button><button id="cancel-note-edit" type="button" class="secondary" hidden>Отменить изменение</button></div>
+    </form>
+    <p><button type="button" class="secondary" data-close="order-card">Закрыть</button></p>
+  </dialog>
+
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <h2 id="import-title">Импорт заказов из CSV</h2>
+    <p>Выберите файл в кодировке UTF-8 до 5 МБ. Сначала проверьте его, затем примените импорт.</p>
+    <form id="import-form">
+      <label>Файл CSV<input name="file" type="file" accept=".csv,text/csv" required></label>
+      <label>Режим<select name="mode"><option value="CREATE_ONLY">Только новые заказы</option><option value="UPSERT_BY_EXTERNAL_ID">Создать или обновить по коду заказа</option></select></label>
+      <p id="import-error" class="error" role="alert" hidden></p>
+      <div class="actions"><button type="submit">Проверить файл</button><button id="apply-import" type="button" disabled>Применить импорт</button><button type="button" class="secondary" data-close="import-dialog">Закрыть</button></div>
+    </form>
+    <p id="import-result" class="message" hidden></p>
+    <div class="table-scroll"><table id="import-issues" hidden><thead><tr><th>Строка</th><th>Поле</th><th>Ошибка</th></tr></thead><tbody id="import-issues-body"></tbody></table></div>
+  </dialog>
+
+  <dialog id="client-dialog" aria-labelledby="client-form-title">
+    <h2 id="client-form-title">Клиент</h2>
+    <form id="client-form">
+      <label>Имя / организация<input name="fullName" maxlength="150" required></label>
+      <label>Почта<input name="email" type="email" maxlength="150" required></label>
+      <label>Телефон<input name="phone" type="tel" minlength="7" maxlength="30" placeholder="+79001234567" required></label>
+      <label class="checkbox-label"><input name="active" type="checkbox" checked> Активен</label>
+      <p id="client-error" class="error" role="alert" hidden></p>
+      <div class="actions"><button type="submit">Сохранить</button><button type="button" class="secondary" data-close="client-dialog">Отмена</button></div>
+    </form>
+  </dialog>
+  <dialog id="designer-dialog" aria-labelledby="designer-form-title">
+    <h2 id="designer-form-title">Дизайнер</h2>
+    <form id="designer-form">
+      <label>Имя<input name="fullName" maxlength="150" required></label>
+      <label>Специализация<input name="specialization" maxlength="100" required></label>
+      <label>Почта<input name="email" type="email" maxlength="150" required></label>
+      <label class="checkbox-label"><input name="active" type="checkbox" checked> Активен</label>
+      <p id="designer-error" class="error" role="alert" hidden></p>
+      <div class="actions"><button type="submit">Сохранить</button><button type="button" class="secondary" data-close="designer-dialog">Отмена</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="user-dialog" aria-labelledby="user-form-title">
+    <h2 id="user-form-title">Пользователь</h2>
+    <form id="user-form">
+      <label>Имя<input name="displayName" maxlength="160" required></label>
+      <label>Почта<input name="email" type="email" maxlength="254" required></label>
+      <fieldset><legend>Роли пользователя</legend>
+        <label class="checkbox-label"><input name="roleViewer" type="checkbox" value="VIEWER"> Наблюдатель: просмотр</label>
+        <label class="checkbox-label"><input name="roleManager" type="checkbox" value="MANAGER"> Менеджер: работа с заказами</label>
+        <label class="checkbox-label"><input name="roleAdmin" type="checkbox" value="ADMIN"> Администратор: полный доступ</label>
+      </fieldset>
+      <label id="user-enabled-field" class="checkbox-label"><input name="enabled" type="checkbox" checked> Учётная запись включена</label>
+      <div id="user-password-field">
+        <label>Временный пароль<input name="temporaryPassword" type="text" minlength="12" maxlength="72" autocomplete="off"></label>
+        <button id="generate-user-password" type="button" class="secondary">Сгенерировать пароль</button>
+        <p class="hint">Передайте пароль пользователю. При первом входе он должен заменить его.</p>
+      </div>
+      <p id="user-error" class="error" role="alert" hidden></p>
+      <div class="actions"><button type="submit">Сохранить</button><button type="button" class="secondary" data-close="user-dialog">Отмена</button></div>
+    </form>
+  </dialog>
+  <dialog id="reset-password-dialog" aria-labelledby="reset-password-title">
+    <h2 id="reset-password-title">Сброс пароля</h2>
+    <p id="reset-password-user"></p>
+    <form id="reset-password-form">
+      <label>Новый временный пароль<input name="temporaryPassword" type="text" minlength="12" maxlength="72" autocomplete="off" required></label>
+      <button id="generate-reset-password" type="button" class="secondary">Сгенерировать пароль</button>
+      <p class="hint">Старый пароль перестанет действовать, текущие сеансы пользователя завершатся.</p>
+      <p id="reset-password-error" class="error" role="alert" hidden></p>
+      <div class="actions"><button type="submit">Сбросить пароль</button><button type="button" class="secondary" data-close="reset-password-dialog">Отмена</button></div>
+    </form>
+  </dialog>
+  <dialog id="audit-dialog" aria-labelledby="audit-title">
+    <h2 id="audit-title">Событие аудита</h2>
+    <dl id="audit-details"></dl>
+    <pre id="audit-json"></pre>
+    <button type="button" class="secondary" data-close="audit-dialog">Закрыть</button>
+  </dialog>
+</body>
+</html>

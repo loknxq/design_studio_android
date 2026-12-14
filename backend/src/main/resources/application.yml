@@ -1,0 +1,88 @@
+spring:
+  application:
+    name: design-studio
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:55433/design_studio}
+    username: ${SPRING_DATASOURCE_USERNAME:design_studio_app}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 5000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: true
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-store: true
+
+server:
+  port: 8080
+  error:
+    include-message: never
+    include-stacktrace: never
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: strict
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    persist-authorization: false
+  api-docs:
+    path: /v3/api-docs
+
+app:
+  jwt:
+    secret-base64: ${JWT_SECRET_BASE64}
+    issuer: ${JWT_ISSUER:design-studio}
+    access-minutes: ${ACCESS_TOKEN_MINUTES:15}
+    refresh-days: ${REFRESH_TOKEN_DAYS:14}
+  bootstrap:
+    email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    name: ${BOOTSTRAP_ADMIN_NAME:Администратор студии}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+  demo-users:
+    enabled: ${DEMO_USERS_ENABLED:false}
+    manager-email: ${DEMO_MANAGER_EMAIL:manager@designstudio.local}
+    manager-password: ${DEMO_MANAGER_PASSWORD:}
+    viewer-email: ${DEMO_VIEWER_EMAIL:viewer@designstudio.local}
+    viewer-password: ${DEMO_VIEWER_PASSWORD:}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:8085,http://127.0.0.1:8085}
+  cookie-secure: ${COOKIE_SECURE:false}
+  permanent-delete-enabled: ${PERMANENT_DELETE_ENABLED:false}
+  import-limits:
+    max-rows: 5000

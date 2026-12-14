@@ -1,0 +1,10 @@
+**/target
+.git
+.env
+.env.example
+docs
+
+.tools/
+android-client/
+*.zip
+*.apk

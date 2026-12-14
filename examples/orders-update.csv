@@ -1,0 +1,2 @@
+externalId,title,description,price,status,createdDate,clientEmail,designerEmail,urgent,tags
+CSV-DEMO-001,Айдентика пекарни,Согласован первый этап фирменного стиля,80000.00,IN_PROGRESS,2026-11-20,ivanov@mail.ru,orlova@studio.ru,false,брендинг;упаковка
